@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover" />
+  <title>新春快马成语清场（2分钟）</title>
+  <style>
+    :root{
+      --red:#c0392b;
+      --deep:#8e1b1b;
+      --gold:#f39c12;
+      --ink:#2c3e50;
+      --bg1:#ffefe3;
+      --bg2:#ffd6c9;
+      --card:#ffffff;
+    }
+    body{
+      margin:0;
+      font-family:"Microsoft YaHei", system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: linear-gradient(180deg, var(--bg1), var(--bg2));
+      color:var(--ink);
+      user-select:none;
+      -webkit-user-select:none;
+      -webkit-touch-callout:none;
+      overflow-x:hidden;
+    }
+
+    .wrap{ width:min(1200px, 96vw); margin:0 auto; }
+    header{ padding:14px 12px 8px; text-align:center; }
+    h1{ margin:6px 0 10px; font-size:24px; color:var(--red); letter-spacing:.6px; }
+
+    .hud{
+      display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+      font-size:16px; margin-bottom:10px;
+    }
+    .pill{
+      background:var(--card);
+      border:2px solid rgba(0,0,0,.06);
+      border-radius:999px;
+      padding:8px 12px;
+      box-shadow:0 6px 18px rgba(0,0,0,.06);
+    }
+    .current{ font-weight:900; color:#0b5; }
+
+    .btns{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:10px 0 0; }
+    button{
+      cursor:pointer; border:none; padding:11px 14px; border-radius:14px;
+      font-weight:900; box-shadow:0 10px 18px rgba(0,0,0,.10); background:#fff;
+      font-size:15px;
+      touch-action: manipulation;
+    }
+    button.primary{ background:var(--red); color:#fff; }
+    button.ghost{ background:#fff; color:#111; }
+    button.warn{ background:#111; color:#fff; }
+    .note{ margin-top:8px; font-size:13px; opacity:.8; }
+
+    .layout{
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:14px;
+      align-items:start;
+      padding:0 0 14px;
+    }
+
+    #arena{
+      position:relative;
+      height:620px;
+      background: radial-gradient(circle at 20% 10%, #fff, #fff7ea 55%, #fff2e0 100%);
+      border:5px solid var(--red);
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 12px 30px rgba(0,0,0,.12);
+      touch-action: manipulation; /* ✅ 减少双击缩放带来的误触 */
+    }
+
+    .side{
+      background:rgba(255,255,255,.7);
+      border:3px solid rgba(0,0,0,.06);
+      border-radius:18px;
+      padding:12px;
+      box-shadow:0 12px 26px rgba(0,0,0,.08);
+      min-height:620px;
+    }
+    .side h2{
+      margin:4px 0 10px;
+      font-size:18px;
+      color:var(--deep);
+      text-align:center;
+    }
+    .grid{ display:grid; grid-template-columns: 1fr; gap:10px; }
+    .slot{
+      background:#fff;
+      border:2px dashed rgba(0,0,0,.15);
+      border-radius:14px;
+      padding:10px 12px;
+      font-size:18px;
+      font-weight:900;
+      color:var(--ink);
+      min-height:26px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .slot.filled{
+      border-style:solid;
+      border-color: rgba(192, 57, 43, .35);
+      box-shadow:0 10px 18px rgba(0,0,0,.06);
+    }
+
+    .lantern{
+      position:absolute;
+      top:10px;
+      width:54px;height:70px;
+      border-radius:16px;
+      background: linear-gradient(#ff4b3a, #d92f22);
+      box-shadow: inset 0 -9px 0 rgba(0,0,0,.12), 0 10px 18px rgba(0,0,0,.12);
+      opacity:.95;
+      z-index:4;
+      transition: filter .08s ease, transform .08s ease, opacity .08s ease;
+    }
+    .lantern::before{
+      content:"";
+      position:absolute;
+      top:-10px; left:21px;
+      width:12px;height:12px;
+      background:#b71c1c;
+      border-radius:4px;
+    }
+    .lantern::after{
+      content:"";
+      position:absolute;
+      bottom:-18px; left:26px;
+      width:2px;height:18px;
+      background:#a33;
+      opacity:.9;
+    }
+    .lantern.l1{left:14px;}
+    .lantern.l2{right:14px;}
+
+    .panic .lantern{ animation: lanternFlash .16s linear infinite; }
+    @keyframes lanternFlash{
+      0%   { filter: brightness(1);   transform: translateY(0) scale(1);   opacity:1; }
+      50%  { filter: brightness(1.55);transform: translateY(-1px) scale(1.06); opacity:.9; }
+      100% { filter: brightness(1);   transform: translateY(0) scale(1);   opacity:1; }
+    }
+
+    .track{
+      position:absolute;
+      left:14px; right:14px; bottom:12px;
+      height:58px;
+      background:#fff;
+      border-radius:18px;
+      border:2px solid rgba(0,0,0,.08);
+      box-shadow:0 10px 18px rgba(0,0,0,.08);
+      display:flex;
+      align-items:center;
+      padding:10px 12px;
+      gap:10px;
+      z-index:6;
+    }
+    #horse{ font-size:28px; width:48px; text-align:center; transform: translateY(-1px); }
+    .bar{ position:relative; flex:1; height:14px; background:#f2f2f2; border-radius:999px; overflow:hidden; }
+    .bar > .fill{
+      position:absolute; inset:0; width:0%;
+      background: linear-gradient(90deg, #ffcc66, #ff8a66);
+      transition:width .25s ease;
+    }
+    #stats{ font-weight:900; color:var(--deep); min-width:180px; text-align:right; font-size:15px; }
+
+    .piece{
+      position:absolute;
+      width:58px; height:58px;
+      display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(#ffd27a, #f39c12);
+      border-radius:16px;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+      font-size:28px;
+      font-weight:900;
+      color:#4a2a00;
+      border:2px solid rgba(255,255,255,.55);
+      transition: transform .08s ease, filter .15s ease, box-shadow .15s ease;
+      z-index:3;
+      touch-action: manipulation;
+    }
+    .piece:hover{ transform: scale(1.06); filter:saturate(1.1); }
+    .piece:active{ transform: scale(.98); }
+
+    .piece.ma{
+      background: linear-gradient(#fff4a8, #ffbf2a);
+      color:#7a1b00;
+      border:2px solid rgba(255,255,255,.9);
+      box-shadow:
+        0 0 0 4px rgba(255, 215, 0, .35),
+        0 0 20px rgba(255, 200, 40, .75),
+        0 12px 22px rgba(0,0,0,.20);
+      animation: maGlow .55s ease-in-out infinite alternate;
+    }
+    @keyframes maGlow{
+      0%{ filter: brightness(1.05); transform: translateY(0) scale(1); }
+      100%{ filter: brightness(1.30); transform: translateY(-1px) scale(1.04); }
+    }
+
+    .shake{ animation: shake .22s linear 0s 2; }
+    @keyframes shake{
+      0%{transform:translateX(0)}
+      25%{transform:translateX(-6px)}
+      50%{transform:translateX(6px)}
+      75%{transform:translateX(-4px)}
+      100%{transform:translateX(0)}
+    }
+
+    #overlay{
+      position:absolute; inset:0;
+      background: rgba(0,0,0,.35);
+      display:none; align-items:center; justify-content:center;
+      z-index:50;
+    }
+    .modal{
+      width:min(560px, 92%);
+      background:#fff;
+      border-radius:22px;
+      border:5px solid var(--red);
+      box-shadow:0 20px 60px rgba(0,0,0,.25);
+      padding:18px 16px;
+      text-align:center;
+    }
+    .modal h2{ margin:6px 0 10px; color:var(--red); font-size:22px; }
+    .modal .big{ font-size:18px; font-weight:900; margin:8px 0; }
+    .modal .small{ font-size:13px; opacity:.85; margin-top:10px; }
+
+    .packet{
+      position:absolute; top:-60px;
+      font-size:30px;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,.2));
+      animation: fall linear forwards;
+      z-index:40;
+      pointer-events:none;
+    }
+    @keyframes fall{
+      0%{ transform: translateY(0) rotate(0deg); opacity:1; }
+      100%{ transform: translateY(760px) rotate(520deg); opacity:1; }
+    }
+
+    /* ✅ 手机/平板：改为上下布局，右侧栏放下面 */
+    @media (max-width: 980px){
+      .layout{ grid-template-columns: 1fr; }
+      .side{ min-height:auto; }
+      #arena{ height:560px; }
+      .slot{ font-size:18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <h1>🧧 成语清场挑战（2分钟）</h1>
+    <div class="hud" id="hud">
+      <div class="pill">⏱️ 剩余时间：<b id="time">02:00</b></div>
+      <div class="pill">🧹 剩余碎片：<b id="remaining">—</b></div>
+      <div class="pill">✅ 清掉成语：<b id="clearedIdioms">0</b></div>
+      <div class="pill">✍️ 已拼：<span class="current" id="current"></span></div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="startBtn">开始（带音乐）</button>
+      <button class="ghost" id="undoBtn">撤销上一步</button>
+      <button class="ghost" id="clearBtn">清空已拼</button>
+      <button class="warn" id="restartBtn">重来</button>
+    </div>
+    <div class="note">目标：2分钟内清空所有碎片。拼对成语会记录在右侧 7 个格子中（对应 7 个成语）。</div>
+  </header>
+
+  <div class="wrap layout">
+    <div id="arena" aria-label="游戏区域">
+      <div class="lantern l1"></div>
+      <div class="lantern l2"></div>
+
+      <div class="track">
+        <div id="horse">🐎</div>
+        <div class="bar"><div class="fill" id="progressFill"></div></div>
+        <div id="stats">连对：<span id="combo">0</span>｜<span id="panicText">稳定</span></div>
+      </div>
+
+      <div id="overlay">
+        <div class="modal">
+          <h2 id="endTitle">🎉 结束</h2>
+          <div class="big" id="endLine1">—</div>
+          <div class="big" id="endLine2">—</div>
+          <div class="small">右侧会保留你拼对的成语。点击“重来”再挑战一次！</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side" aria-label="成语记录">
+      <h2>📜 我拼对的成语</h2>
+      <div class="grid" id="idiomGrid">
+        <!-- ✅ 只保留 7 个格子 -->
+        <div class="slot" data-slot>—</div>
+        <div class="slot" data-slot>—</div>
+        <div class="slot" data-slot>—</div>
+        <div class="slot" data-slot>—</div>
+        <div class="slot" data-slot>—</div>
+        <div class="slot" data-slot>—</div>
+        <div class="slot" data-slot>—</div>
+      </div>
+    </aside>
+  </div>
+
+<script>
+
+(() => {
+  const IDIOMS = ["马到成功", "龙马精神", "一马当先", "快马加鞭", "马不停蹄", "车水马龙", "天马行空"];
+  const INITIAL_PIECES = ["马","到","成","功","龙","马","精","神","一","马","当","先","快","马","加","鞭","马","不","停","蹄","车","水","马","龙","天","马","行","空"];
+
+  const arena = document.getElementById("arena");
+  const hud = document.getElementById("hud");
+  const overlay = document.getElementById("overlay");
+  const timeEl = document.getElementById("time");
+  const remainingEl = document.getElementById("remaining");
+  const clearedIdiomsEl = document.getElementById("clearedIdioms");
+  const currentEl = document.getElementById("current");
+  const comboEl = document.getElementById("combo");
+  const progressFill = document.getElementById("progressFill");
+  const panicText = document.getElementById("panicText");
+  const startBtn = document.getElementById("startBtn");
+  const undoBtn = document.getElementById("undoBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const endTitle = document.getElementById("endTitle");
+  const endLine1 = document.getElementById("endLine1");
+  const endLine2 = document.getElementById("endLine2");
+  const idiomGrid = document.getElementById("idiomGrid");
+  const slots = [...idiomGrid.querySelectorAll("[data-slot]")];
+
+  const TOTAL_SECONDS = 120;
+  let secondsLeft = TOTAL_SECONDS;
+  let running = false;
+  let timer = null;
+  let current = "";
+  let pickedThisAttempt = [];
+  let livePieces = [];
+  let clearedIdioms = 0;
+  let combo = 0;
+  let panicOn = false;
+  let startTimestamp = null;
+  const clearedHistory = [];
+
+  const PREFIX_SET = new Set();
+  for (const w of IDIOMS) for (let i=1;i<=w.length;i++) PREFIX_SET.add(w.slice(0,i));
+  const IDIOM_SET = new Set(IDIOMS);
+
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  };
+
+  function formatMMSS(totalSec){
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+  }
+
+  function setHUD() {
+    timeEl.textContent = formatMMSS(secondsLeft);
+    currentEl.textContent = current;
+    comboEl.textContent = combo;
+    clearedIdiomsEl.textContent = clearedIdioms;
+    remainingEl.textContent = livePieces.length;
+    const total = INITIAL_PIECES.length;
+    const cleared = total - livePieces.length;
+    progressFill.style.width = Math.round((cleared / total) * 100) + "%";
+    panicText.textContent = panicOn ? "⚡加速" : "稳定";
+  }
+
+  function refreshGrid() {
+    for (let i=0;i<slots.length;i++){
+      const slot = slots[i];
+      const val = clearedHistory[i];
+      if (val) {
+        slot.textContent = val;
+        slot.classList.add("filled");
+      } else {
+        slot.textContent = "—";
+        slot.classList.remove("filled");
+      }
+    }
+  }
+
+  function pushToGrid(idiom) {
+    if (clearedHistory.length >= 7) return;
+    clearedHistory.push(idiom);
+    refreshGrid();
+  }
+
+  // ===== Audio Fix for iPad =====
+  let audioCtx = null;
+  let musicTimer = null;
+  let musicOn = false;
+  let musicIntervalMs = 120;
+  let musicStep = 0;
+
+  function initAudio() {
+    if (!audioCtx) {
+      // ✅ Essential for iOS: Create context inside user gesture
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq, durMs, type="sine", gain=0.12) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gain, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + durMs/1000);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + durMs/1000 + 0.02);
+  }
+
+  function sfxCorrect() { playTone(880, 90, "triangle", 0.15); setTimeout(() => playTone(1175, 120, "triangle", 0.15), 90); }
+  function sfxWrong() { playTone(220, 150, "sawtooth", 0.11); }
+
+  function tickMusic() {
+    if (!audioCtx) return;
+    const scale = [0, 3, 7, 10];
+    const base = 220;
+    const idx = scale[musicStep % scale.length];
+    const freq = base * Math.pow(2, idx/12) * (musicStep % 8 < 4 ? 2 : 1);
+    playTone(freq, musicIntervalMs * 0.85, "square", 0.055);
+    if (musicStep % 4 === 0) playTone(110, 60, "sine", 0.055);
+    if (musicStep % 2 === 1) playTone(660, 30, "triangle", 0.025);
+    musicStep++;
+  }
+
+  function startMusic() {
+    if (musicOn) return;
+    musicOn = true;
+    musicStep = 0;
+    musicIntervalMs = 120;
+    musicTimer = setInterval(tickMusic, musicIntervalMs);
+  }
+
+  function setMusicSpeed(intervalMs) {
+    musicIntervalMs = intervalMs;
+    if (!musicOn) return;
+    if (musicTimer) clearInterval(musicTimer);
+    musicTimer = setInterval(tickMusic, musicIntervalMs);
+  }
+
+  function stopMusic() {
+    musicOn = false;
+    if (musicTimer) clearInterval(musicTimer);
+    musicTimer = null;
+  }
+
+  function layoutPieces() {
+    livePieces.forEach(p => p.remove());
+    livePieces = [];
+    const pool = shuffle(INITIAL_PIECES);
+    const W = arena.clientWidth;
+    const H = arena.clientHeight;
+    const placed = [];
+    const size = 58;
+    const pad = 12;
+
+    pool.forEach((ch) => {
+      const div = document.createElement("div");
+      div.className = "piece" + (ch === "马" ? " ma" : "");
+      div.textContent = ch;
+      div.dataset.char = ch;
+
+      let tries = 0, x, y;
+      while (tries < 80) {
+        x = rand(16, W - size - 16);
+        y = rand(96, H - 86 - size);
+        const ok = placed.every(p => {
+          const dx = Math.abs(p.x - x);
+          const dy = Math.abs(p.y - y);
+          return (dx > size - pad) || (dy > size - pad);
+        });
+        if (ok) break;
+        tries++;
+      }
+      placed.push({x, y});
+      div.style.left = x + "px";
+      div.style.top = y + "px";
+
+      // ✅ Use pointerdown for iPad responsiveness
+      div.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        onPick(div);
+      });
+
+      arena.appendChild(div);
+      livePieces.push(div);
+    });
+    setHUD();
+  }
+
+  function onPick(node) {
+    if (!running) return;
+    const ch = node.dataset.char;
+    current += ch;
+    if (node.isConnected) node.remove();
+    livePieces = livePieces.filter(x => x !== node);
+    pickedThisAttempt.push(node);
+    setHUD();
+
+    if (!PREFIX_SET.has(current)) {
+      sfxWrong();
+      // Bounce back
+      for (const n of pickedThisAttempt) {
+        if (!n.isConnected) arena.appendChild(n);
+        if (!livePieces.includes(n)) livePieces.push(n);
+      }
+      pickedThisAttempt = [];
+      current = "";
+      combo = 0;
+      setHUD();
+      return;
+    }
+
+    if (IDIOM_SET.has(current)) {
+      sfxCorrect();
+      clearedIdioms += 1;
+      combo += 1;
+      pushToGrid(current);
+      pickedThisAttempt = [];
+      current = "";
+      setHUD();
+      if (livePieces.length === 0) winEarly();
+    }
+  }
+
+  function winEarly() {
+    running = false;
+    clearInterval(timer);
+    stopMusic();
+    const used = Math.round((performance.now() - startTimestamp) / 1000);
+    showEnd("🏆 通关！", "你清空了所有碎片！", `用时：${formatMMSS(used)}`, true);
+  }
+
+  function showEnd(title, l1, l2, celebrate) {
+    endTitle.textContent = title;
+    endLine1.textContent = l1;
+    endLine2.textContent = l2;
+    overlay.style.display = "flex";
+  }
+
+  function startGame() {
+    if (running) return;
+    initAudio(); // ✅ Initialize audio context here
+    overlay.style.display = "none";
+    secondsLeft = TOTAL_SECONDS;
+    running = true;
+    current = "";
+    pickedThisAttempt = [];
+    clearedIdioms = 0;
+    combo = 0;
+    clearedHistory.length = 0;
+    refreshGrid();
+    layoutPieces();
+    startMusic();
+    startTimestamp = performance.now();
+    
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft <= 0) {
+        running = false;
+        clearInterval(timer);
+        stopMusic();
+        showEnd("⏰ 时间到", "挑战结束", `清掉成语：${clearedIdioms}`, false);
+      }
+      setHUD();
+    }, 1000);
+  }
+
+  // ✅ Use pointerdown for all buttons too
+  startBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); startGame(); });
+  undoBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); /* implement undo if needed */ });
+  clearBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); /* implement clear */ });
+  restartBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); location.reload(); });
+
+  window.addEventListener("resize", () => { if (running) layoutPieces(); });
+})();
+</script>
+</body>
+</html>
